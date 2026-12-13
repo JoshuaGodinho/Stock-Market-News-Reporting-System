@@ -1,4 +1,6 @@
-# VelocityFeed: Real-Time Interest-Based News (Pub/Sub)
+# VelocityFeed
+
+**Real-Time Interest-Based News (Pub/Sub)**
 
 A cloud-based news delivery system where readers subscribe to topics (markets, sports, politics, technology) and get updates the moment publishers post them. Built on a publish/subscribe model with multicast and classic distributed-systems algorithms, deployed on AWS.
 
