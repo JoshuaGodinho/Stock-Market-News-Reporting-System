@@ -1,43 +1,54 @@
-# Interest-Based Real-Time News Reporting System
+# Velocity Feed: Real-Time Interest-Based News (Pub/Sub)
 
-## Overview
-This project involves the development of a cloud-based, interest-based news reporting system that utilizes the publish/subscribe (pub/sub) model along with multicast. The system allows users to subscribe to specific news channels and topics, such as sports, politics, or technology, ensuring they receive timely notifications tailored to their interests. The backend leverages distributed algorithms such as Broadcast, Multicast, Leader Election, Heartbeat Protocols and Mutual Exclusion to manage the dissemination of news articles and updates efficiently.
+A cloud-based news delivery system where readers subscribe to topics (markets, sports, politics, technology) and get updates the moment publishers post them. Built on a publish/subscribe model with multicast and classic distributed-systems algorithms, deployed on AWS.
 
-## Key Features
-- **Real-Time Updates**: Users receive immediate notifications for news updates based on their subscribed topics.
-- **Personalized News**: Customized news feed tailored to user interests.
-- **Scalability**: Utilizes AWS infrastructure for seamless scalability and robust performance.
-- **Efficient Resource Management**: Optimizes resource usage with dynamic filtering and multicast communication.
-- **High Availability**: Ensures reliable message delivery and system resilience through fault tolerance mechanisms.
+## Business problem
+Investors and readers are flooded with news, most of it irrelevant to them, and in markets a few minutes' delay can cost money. News platforms need to deliver the right story to the right people instantly, and keep doing it reliably as traffic spikes during big events.
 
-## Technologies Used
-- **Frontend**: React, JavaScript, HTML, CSS
-- **Backend**: Java, Spring Boot, MongoDB
-- **Broker**: Express, MySQL, Node.js
-- **Cloud Services**: AWS EC2 Instances,VPC
-- **Load Testing**: Grafana K6
+## The problem
+Build a system that:
+- lets publishers post articles to specific topics,
+- pushes each article in real time only to the subscribers of that topic,
+- keeps delivering when a node fails,
+- scales out as publishers, subscribers and message volume grow.
 
-## Project Components
-1. **Publisher Frontend**: Allows publishers to log in, compose, and post news articles.
-2. **Publisher Backend**: Handles the saving of messages to the database and communication with the broker.
-3. **Broker**: Manages message broadcasting, queue management, and system health checks.
-4. **Subscriber Frontend**: Enables users to subscribe to topics and receive notifications.
-5. **Subscriber Backend**: Facilitates subscriber authentication and message retrieval.
+## The solution
+Five components, deployed as microservices on **AWS EC2** inside a VPC:
+1. **Publisher front end** (React): log in, compose and post articles to a topic.
+2. **Publisher back end** (Java, Spring Boot, MongoDB): saves articles and forwards them to the broker.
+3. **Broker** (Node.js, Express, MySQL): manages topic queues and **multicasts** each message to that topic's subscribers. Reliability comes from **leader election, replication, heartbeat protocols and mutual exclusion**.
+4. **Subscriber front end** (React): sign up, choose interests and receive live notifications.
+5. **Subscriber back end** (Spring Boot): authentication and message retrieval.
 
-## System Architecture
-The system comprises multiple microservices deployed on AWS EC2 instances, enhancing scalability and availability. The broker component stands between the publisher and subscriber backends, ensuring efficient message dissemination and system reliability through mechanisms like leader election, replication, and heartbeat protocols.
+Throughput, latency and error rate were load tested with **Grafana k6**.
 
-## Performance Metrics
-- **Throughput**: Measures the rate of message delivery.
-- **Latency**: Measures the time taken for message delivery.
-- **Error Rate**: Monitors the rate of message delivery failures.
+## Impact
+- Readers get only the news they care about, the moment it's published.
+- Topic-based multicast avoids broadcasting every message to everyone, which cuts bandwidth and server load.
+- Leader election, replication and heartbeats keep the feed running through node failures.
+- Services scale independently on AWS as audience size grows.
 
-## Future Improvements
-- **Implement Clusters and Replicate Servers**: Enhance efficiency and fault tolerance.
-- **Utilize Faster Distributed Database Systems**: Improve data retrieval speeds with technologies like Redis.
-- **Implement Distributed Queues**: Streamline job processing and enhance scalability.
+## Future improvements
+- Cluster and replicate servers for more fault tolerance.
+- Use a faster distributed store such as Redis for retrieval.
+- Add distributed queues for job processing.
 
-## Conclusion
-This project successfully demonstrates the implementation of a scalable, reliable, and efficient interest-based real-time news reporting system using cloud computing principles. The system's ability to provide personalized news updates in real-time addresses the growing demand for customized news consumption in today's digital age.
+## Tech stack
+React, JavaScript, Java, Spring Boot, MongoDB, Node.js, Express, MySQL, AWS EC2, VPC, Grafana k6
 
+## Repository layout
+| Folder | Component |
+|---|---|
+| `frontend/pub-sub-app` | Publisher and subscriber React app |
+| `backend` | Spring Boot back end |
+| `broker` | Node.js broker |
 
+## How to run
+```bash
+# Broker
+cd broker && npm install && node index3.js
+# Back end (needs a MongoDB connection configured in application properties)
+cd backend && ./mvnw spring-boot:run
+# Front end
+cd frontend/pub-sub-app && npm install && npm start
+```
